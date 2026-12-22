@@ -41,6 +41,14 @@ interface ApiCall {
   body: Record<string, unknown>;
 }
 
+/**
+ * The URL of `path` on the store API. A base with a path, like `http://host/api`, keeps it:
+ * `new URL("/orders", base)` would drop `/api`.
+ */
+function storeApiUrl(base: string, path: string): URL {
+  return new URL(path.replace(/^\//, ""), base.endsWith("/") ? base : `${base}/`);
+}
+
 /** Calls the store API with an exchanged token. Only the exchanged token is sent. */
 async function callApi(
   config: McpServerConfig,
@@ -48,7 +56,7 @@ async function callApi(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<ApiCall> {
-  const response = await fetch(new URL(path, config.storeApiUrl), {
+  const response = await fetch(storeApiUrl(config.storeApiUrl, path), {
     method: init.method ?? "GET",
     headers: {
       authorization: `Bearer ${token}`,
@@ -108,8 +116,10 @@ function describeCause(error: unknown): string {
 }
 
 /**
- * Turns thrown errors into fixed messages. The error name and its causes go to the server log,
- * never to the tool result, and the message of the error itself is not logged.
+ * Turns thrown errors into fixed messages. Nothing from an error reaches the tool result. The
+ * server log gets the error name and the name, code, status and message of each cause (see
+ * `describeCause`), but not the message of the error itself. Keep secrets out of the messages of
+ * errors you throw below this point.
  */
 async function guarded(
   tool: string,
@@ -238,6 +248,9 @@ function buildServer(config: McpServerConfig): McpServer {
         }
         expectOk(lookup);
         const order = lookup.body["order"] as OrderBody;
+        if (order.status !== "processing") {
+          throw new ToolFailure(`Order ${order.id} is ${order.status} and cannot be fulfilled.`);
+        }
         const reserve = await callApi(
           config,
           inventory.accessToken,

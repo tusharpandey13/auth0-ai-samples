@@ -10,6 +10,7 @@ const endpoint = "/mcp";
 await server.start({
   transportType: "httpStream",
   // The starter accepts every request without a token, so it listens on the loopback interface only.
+  // Quickstart: keep `host`. The finished server is a local demo and also listens on loopback only.
   httpStream: { endpoint, host: "127.0.0.1", port: config.port, stateless: true },
 });
 console.log(`MCP server listening on 127.0.0.1:${config.port} at ${endpoint}`);
