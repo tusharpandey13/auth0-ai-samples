@@ -60,6 +60,8 @@ function buildServer(config: McpServerConfig): McpServer {
   server.registerTool(
     "order_status_report",
     {
+      // The description is already written for the protected server. The starter has no sign-in
+      // yet, so until the Auth0 wiring is in, the "shopper" is the fixed DEMO_SHOPPER.
       description:
         "Shows the signed-in shopper's recent orders with current stock levels.",
       inputSchema: z.object({ order_id: z.string().min(1).optional() }),
@@ -106,6 +108,9 @@ function buildServer(config: McpServerConfig): McpServer {
         // then call the store API with those tokens instead of reading the store directly.
         const order = store.order(DEMO_SHOPPER, orderId);
         if (!order) throw new ToolFailure(`Order ${orderId} was not found.`);
+        if (order.status !== "processing") {
+          throw new ToolFailure(`Order ${order.id} is ${order.status} and cannot be fulfilled.`);
+        }
         const result = store.reserve(DEMO_SHOPPER, order.sku, order.qty, order.id);
         if (!result) throw new ToolFailure(`Order ${orderId} was not found.`);
         const headline = result.alreadyReserved
@@ -119,6 +124,8 @@ function buildServer(config: McpServerConfig): McpServer {
   server.registerTool(
     "sales_analytics_report",
     {
+      // The description is already written for the protected server. The starter returns fixed
+      // numbers and uses no credentials until the Auth0 wiring is in.
       description: "Shows last month's revenue, fetched with the server's own credentials.",
       annotations: { readOnlyHint: true },
     },

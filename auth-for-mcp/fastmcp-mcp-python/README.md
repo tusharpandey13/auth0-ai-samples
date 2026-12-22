@@ -20,6 +20,8 @@ poetry install
 
 For detailed instructions on setting up your Auth0 tenant for MCP server integration, please refer to the [Auth0 Tenant Setup guide](https://github.com/auth0-samples/auth0-ai-samples/tree/main/auth-for-mcp/fastmcp-mcp-js/README.md#auth0-tenant-setup) in the FastMCP example.
 
+> **Note:** that guide creates the API with the identifier `http://localhost:3001/mcp`, because the `fastmcp-mcp-js` sample uses it as its audience. This sample uses `http://localhost:3001/` as `AUTH0_AUDIENCE` (see below), so create the API with that identifier instead.
+
 
 ## Configuration
 

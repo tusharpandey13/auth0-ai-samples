@@ -50,6 +50,8 @@ auth0 api post "clients/cimd/register" --data '{"external_client_id":"https://cl
 auth0 api post client-grants --data '{"client_id":"YOUR_TPC_CLIENT_ID","audience":"http://localhost:3001/mcp","scope":["tool:order_status_report","tool:fulfill_order","tool:sales_analytics_report"],"subject_type":"user"}'
 ```
 
+The grant in step 6 gives every signed-in user all three tool scopes, so in this setup every shopper can run `fulfill_order` and `sales_analytics_report`. The second one returns store-wide revenue that the server fetches with its own token, so the scope on the user's token is the only thing that gates it. That keeps the walkthrough short, but it is not how you would run a store. In a real deployment, turn on RBAC and "Add Permissions in the Access Token" for the Store MCP API, put `tool:fulfill_order` and `tool:sales_analytics_report` in an admin role, and give shoppers only `tool:order_status_report`. The server code needs no change for that, because it only checks the scopes in the token.
+
 Making the connection domain-level (step 5) lets every client on the tenant use it, so run it on a development tenant. The Resource Parameter Compatibility Profile (step 6) is a tenant setting, so test your other applications after you change it.
 
 Claude Code needs two tenant settings, both under Settings, Advanced: Client ID Metadata Document Registration on, and Resource Parameter Compatibility Profile set to `compatibility`. To check them, run this read-only command and look at `client_id_metadata_document_supported` (must be `true`) and `resource_parameter_profile` (must be `compatibility`):

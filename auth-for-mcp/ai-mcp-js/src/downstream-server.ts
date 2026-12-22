@@ -2,6 +2,7 @@ import { loadDownstreamConfig } from "./config.js";
 import { createDownstreamServer } from "./downstream-api.js";
 
 const config = loadDownstreamConfig();
-createDownstreamServer(config).listen(config.port, () => {
-  console.log(`Downstream API listening on port ${config.port}`);
+// Local demo: listen on the loopback interface only. Change the host to serve other machines.
+createDownstreamServer(config).listen(config.port, "127.0.0.1", () => {
+  console.log(`Downstream API listening on 127.0.0.1:${config.port}`);
 });

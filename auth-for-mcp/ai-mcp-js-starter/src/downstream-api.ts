@@ -133,6 +133,9 @@ export function createDownstreamListener(
       );
       return undefined;
     }
+    // `actor` (the `act.sub` claim) is only reported back in the "Checked by" line. It is not
+    // enforced: any token with this audience and scope is accepted, whichever client exchanged it.
+    // A production API that must accept only the MCP server would also check the actor or `azp`.
     return { audience, scope: requiredScope, actor, subject, payload };
   }
 
@@ -215,6 +218,10 @@ export function createDownstreamListener(
         }
         const order = data.order(v.subject, orderId);
         if (!order) return send(res, 404, { error: "not_found" });
+        // Only an order that is still processing has stock to reserve. A shipped one does not.
+        if (order.status !== "processing") {
+          return send(res, 409, { error: "order_not_fulfillable" });
+        }
         // The reservation has to describe the order: same sku and the quantity the shopper bought.
         if (order.sku !== id || order.qty !== qty) {
           return send(res, 409, { error: "order_mismatch" });
